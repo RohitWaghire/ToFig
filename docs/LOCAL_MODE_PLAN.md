@@ -85,11 +85,10 @@ The extension operates across an ESM service worker, `MAIN`-world page scripts, 
 
 ### Target Scope & File Boundary
 
-All production code edits occur inside [`extension/`](../extension) under this allowlist; [Phase 0](#phase-0-backup) creates `backup/stock-1.3.0/` outside `extension/` as a pre-flight backup directory:
+All production code edits occur inside [`extension/`](../extension) under this allowlist. No files outside `extension/` are modified; [Phase 0](#phase-0-pre-flight-check) only verifies the working tree is committed and clean:
 
 | Repository-Relative Path | Action | Purpose |
 |---|---|---|
-| `backup/stock-1.3.0/` | **Create (Phase 0 only)** | Pre-flight backup copy outside `extension/` |
 | [`extension/src/background/constants.js`](../extension/src/background/constants.js) | **Modify** | Export `LOCAL_MODE = true` and `LEGACY_H2F_AUTH_KEYS` |
 | [`extension/src/background/auth.js`](../extension/src/background/auth.js) | **Modify** | Add `if (LOCAL_MODE)` early return in `refreshAuthToken()` |
 | [`extension/src/background/pipeline.js`](../extension/src/background/pipeline.js) | **Modify** | Inject local config, gate status sync/increment/nudge/polling/session-expired UI |
@@ -112,16 +111,15 @@ All production code edits occur inside [`extension/`](../extension) under this a
 | 6 | Auth bridge content script | [`transmitter.js`](../extension/transmitter.js) + [`manifest.json#L64-L74`](../extension/manifest.json#L64-L74) | Accepts `H2F_AUTH_TOKEN` and `H2F_AUTH_LOGOUT` from `trustedOrigins` (`exporttofigma.com`, `localhost:3000`, `*.vercel.app`) and writes/removes tokens in `chrome.storage.local`. |
 | 7 | Account, upsell, review & vendor links | [`toolbar.js#L475-L568`](../extension/src/toolbar/toolbar.js#L475-L568), [`toolbar.js#L904-L963`](../extension/src/toolbar/toolbar.js#L904-L963), [`settings.js#L537-L634`](../extension/src/toolbar/panels/settings.js#L537-L634), [`settings.js#L813-L892`](../extension/src/toolbar/panels/settings.js#L813-L892) | Renders Sign-in/Upgrade buttons, `Pro` chip, 5-export review nudge (`showReviewNudge` -> `"Saved you time?"`), Paddle `Manage Account` link, `FAQs`/`Privacy`/`Report bug` (`openDiagnosticsMail`, which opens a `mailto:hello@exporttofigma.com` draft), and `Rate Extension` footer. |
 
-### Phase 0: Backup
+### Phase 0: Pre-flight Check
 
-Run all PowerShell commands in this plan from the workspace root (`d:\Reverse Engineer Anything\ToFig`). Create a non-destructive copy of `extension/` before editing any files (note: `backup/stock-1.3.0/` backs up source files only; [Step 1.4](#step-14-extensionbackgroundjs) clears existing auth keys in Chrome's `chrome.storage.local` profile):
+Run all PowerShell commands in this plan from the workspace root (`d:\Reverse Engineer Anything\ToFig`). Before editing any files, confirm the working tree is committed so every change is reversible (note: version control only protects source files; [Step 1.4](#step-14-extensionbackgroundjs) clears existing auth keys in Chrome's `chrome.storage.local` profile):
 
 ```powershell
-if (Test-Path "backup/stock-1.3.0") { throw "backup/stock-1.3.0 already exists" }
-Copy-Item -Recurse "extension" "backup/stock-1.3.0"
+git status --short   # expect no output
 ```
 
-*Checkpoint (Phase 0):* Verify `Test-Path "backup/stock-1.3.0/manifest.json"` returns `True`.
+*Checkpoint (Phase 0):* `git status --short` prints nothing.
 
 ### Phase 1: Core Service-Worker & Pipeline Bypass
 
@@ -584,9 +582,9 @@ Load [`extension/`](../extension) in Chrome via `chrome://extensions` → **Deve
 
   2. Close or reload any open tabs where the toolbar was previously invoked (detaching existing `ISOLATED`-world `h2f_pref` relays).
   3. Set `LOCAL_MODE = false` in [`extension/src/background/constants.js`](../extension/src/background/constants.js).
-  4. Restore the `"content_scripts"` block quoted in [Step 3.1](#step-31-extensionmanifestjson) (or copy it from `backup/stock-1.3.0/manifest.json`) into [`extension/manifest.json`](../extension/manifest.json), restoring the trailing comma after `"web_accessible_resources": [...]`.
+  4. Restore the `"content_scripts"` block quoted in [Step 3.1](#step-31-extensionmanifestjson) into [`extension/manifest.json`](../extension/manifest.json), restoring the trailing comma after `"web_accessible_resources": [...]`.
   5. Reload the unpacked extension at `chrome://extensions` (if any prior toolbar tabs remained open across Steps 1–4, re-run Step 1 in Service Worker DevTools immediately after reloading).
-- **Full rollback:** Replace `extension/` with `backup/stock-1.3.0/`.
+- **Full rollback:** Restore the last committed tree with `git checkout -- extension/`.
 
 ---
 

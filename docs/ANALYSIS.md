@@ -1,10 +1,9 @@
 # Reverse Engineering Report: Export to Figma (`cmcmimoddnfpdjnbcafnaknhionhknfa` v1.3.0)
 
-> Analysis target: [`packages/CMCMIMODDNFPDJNBCAFNAKNHIONHKNFA_1_3_0_0.crx`](../packages/CMCMIMODDNFPDJNBCAFNAKNHIONHKNFA_1_3_0_0.crx)
+> Analysis target: Export to Figma (`cmcmimoddnfpdjnbcafnaknhionhknfa`) v1.3.0, Chrome Web Store package
 > Patched extension: [`extension/`](../extension)
-> Stock baseline: [`backup/stock-1.3.0/`](../backup/stock-1.3.0)
 >
-> The intermediate `extracted/` and `decompiled/` working trees referenced in this report were removed after the LOCAL_MODE port. The original package is preserved under `packages/` and the stock tree under `backup/stock-1.3.0/`; the patched, loadable extension lives in `extension/`.
+> The intermediate `extracted/` and `decompiled/` working trees referenced in this report were removed after the LOCAL_MODE port; the patched, loadable extension lives in `extension/`.
 
 ---
 
@@ -12,7 +11,6 @@
 
 | Property | Observed Value |
 |---|---|
-| Filename | `CMCMIMODDNFPDJNBCAFNAKNHIONHKNFA_1_3_0_0.crx` |
 | File size | `474,734` bytes |
 | SHA-256 | `fcf54007fa7ddd9898126053d40912951df155a49a07aecef73b75fce60f90ec` |
 | Container magic | `Cr24` (`0x43 0x72 0x32 0x34`) |
@@ -55,7 +53,7 @@ The stock package's `_metadata/verified_contents.json` stores signed RS256 Chrom
 
 ## 3. Manifest V3 & Permissions
 
-From the stock [`manifest.json`](../backup/stock-1.3.0/manifest.json):
+From the stock `manifest.json`:
 
 - **Product**: Export to Figma (`__MSG_extName__`), Version `1.3.0`, default locale `en`.
 - **Service Worker**: `background.js`.

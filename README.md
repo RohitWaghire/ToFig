@@ -10,13 +10,9 @@ ToFig/
 │   ├── manifest.json
 │   ├── background.js
 │   └── src/…
-├── backup/
-│   └── stock-1.3.0/                  # Untouched stock v1.3.0 tree (pre-patch baseline / rollback)
 ├── docs/
 │   ├── LOCAL_MODE_PLAN.md            # The plan this workspace implemented
-│   └── ANALYSIS.md                   # Reverse-engineering analysis of the original package
-├── packages/
-│   └── CMCMIMODDNFPDJNBCAFNAKNHIONHKNFA_1_3_0_0.crx   # Original store package (provenance)
+│   └── ANALYSIS.md                   # Reverse-engineering analysis of the original extension
 └── README.md
 ```
 
@@ -43,8 +39,8 @@ The flag lives in `extension/src/background/constants.js` (`export const LOCAL_M
 
 ## Rollback
 
-- **Temporary** (restore stock behavior): purge auth/quota keys in the Service Worker DevTools console, set `LOCAL_MODE = false`, restore the `content_scripts` block in `extension/manifest.json` (copy from `backup/stock-1.3.0/manifest.json`), reload the extension. Full procedure with commands: `docs/LOCAL_MODE_PLAN.md` §7.
-- **Full**: replace `extension/` with `backup/stock-1.3.0/`, or re-extract the package from `packages/CMCMIMODDNFPDJNBCAFNAKNHIONHKNFA_1_3_0_0.crx`.
+- **Temporary** (restore vendor behavior): purge auth/quota keys in the Service Worker DevTools console, set `LOCAL_MODE = false`, restore the `content_scripts` block in `extension/manifest.json` (the original block is quoted in `docs/LOCAL_MODE_PLAN.md`), reload the extension. Full procedure with commands: `docs/LOCAL_MODE_PLAN.md` §7.
+- **Full**: restore the last committed state with `git checkout -- extension/` (or `git revert`).
 
 ## Verification summary
 
@@ -65,7 +61,7 @@ The extension is renamed **ToFig** (`extName` + `actionTitle` in all 10 locales)
 - **UI**: purple accent (`THEME.accent` in `src/toolbar/context.js`), pink→purple→blue gradient Export button, brand-gradient progress fills, recolored inspect/picker outlines, spinner gradients, success-card glow, edge-glow waves, and settings orb.
 - **Animation**: `icons/anim/` (52 PNGs) regenerated from the new artwork with the original mechanics — busy = four color bars scrolling independently (equalizer), done = static icon with cursor fade-in.
 - **Logo**: `icons/e2f.svg` is the new icon + ToFig wordmark (embedded PNG + SVG text); the edge-glow logo CSS keeps brand colors (old white-silhouette filter removed).
-- Stock icons/frames/wordmarks remain in `backup/stock-1.3.0/` for rollback.
+- Previous branded assets remain recoverable from git history.
 
 ## Licensing
 
