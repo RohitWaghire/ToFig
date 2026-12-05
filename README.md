@@ -60,6 +60,8 @@ Last verified on Chrome 158 with an isolated profile:
 
 Palette sampled from the icon: pink `#F0127C`, purple `#9E31FC` (accent), blue `#2E7BFC`, cyan `#00BDF2`. Icons (`icons/icon*.png`), the 52 animation frames, and the `icons/e2f.svg` lockup are generated from the ToFig artwork; the toolbar uses the matching accent and gradient styling.
 
-## Licensing
+## License
 
-Source headers mark this codebase proprietary and prohibit copying, modification, reverse-engineering, redistribution, and republication. This repository assumes authorized local-only testing and modification — do not redistribute or republish any modified version. See the caution block in `docs/LOCAL_MODE_PLAN.md`.
+[MIT](LICENSE) © 2026 RohitWaghire — see [`LICENSE`](LICENSE).
+
+This repository is a local-only, rebranded reconstruction of a proprietary Chrome extension. The MIT license applies to this repository's own documentation, configuration, and local-mode changes. Third-party source headers retained inside `extension/` remain in force, and the historical caution in `docs/LOCAL_MODE_PLAN.md` still applies to redistributing that upstream code — do not publish the extension code unless you have confirmed you hold the rights to do so.
