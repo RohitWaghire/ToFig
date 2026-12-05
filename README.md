@@ -1,68 +1,65 @@
-# ToFig — Local-Mode Figma Capture Extension
+# ToFig
 
-ToFig is an unpacked Chrome MV3 extension that captures a rendered web page or element and copies it to the clipboard in Figma's clipboard format, patched for fully local operation: no account, no export quota, no vendor network sync, no uninstall beacon, no vendor/Chrome Web Store links. No build step — the extension directory loads directly.
+ToFig is a Chrome MV3 extension that captures a rendered web page or element and copies it to the clipboard in Figma's clipboard format. It runs fully locally — no account, no export quota, and no vendor network sync.
 
-## Workspace layout
+## Features
+
+- **Whole-page or element capture** — paste into Figma Desktop as editable layers
+- **Viewport presets** — Desktop (1440), Tablet (768), Mobile (375), Custom
+- **Inspect tools** — element inspect, fonts, colors, images, WCAG contrast scanner
+- **Asset exports** — color palettes (ACO, Sketch, SVG, PDF, JPG), font bundles, image/media ZIPs
+- **Design docs** — `DESIGN.md`, `SKILL.md`, Cursor `.mdc`, and `AGENTS.md` generation
+- **Extras** — eyedropper, 10 UI languages, keyboard shortcut (`Alt+Shift+E`)
+- **Fully local** — no sign-in, quota, telemetry, or vendor/Web Store links
+
+## Install
+
+1. Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.
+2. Select the `extension/` folder.
+3. On any page, click the toolbar icon, press `Alt+Shift+E`, or use the right-click menu.
+4. Click **Export**, then paste in Figma Desktop.
+
+> Chrome derives the unpacked extension ID from the folder path. If you move the folder, remove the old entry and load it again.
+
+## Repository layout
 
 ```
-ToFig/
-├── extension/                        # Load this in Chrome (patched extension, unpacked MV3)
-│   ├── manifest.json
-│   ├── background.js
-│   └── src/…
-├── docs/
-│   ├── LOCAL_MODE_PLAN.md            # The plan this workspace implemented
-│   └── ANALYSIS.md                   # Reverse-engineering analysis of the original extension
-└── README.md
+extension/    Loadable unpacked MV3 extension (no build step)
+docs/         Reverse-engineering analysis and local-mode implementation plan
 ```
 
-## Load / use
+## Local mode
 
-1. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, select the `extension/` folder.
-2. Trigger the toolbar from the extension icon, `Alt+Shift+E`, or the right-click context menu.
-3. `Export` copies the page to the clipboard in Figma's clipboard format — paste in Figma Desktop.
-4. If an older unpacked copy of this extension was loaded from a different path, remove it first: Chrome derives the unpacked extension ID from the folder path, so moving folders registers a new extension.
-
-## What LOCAL_MODE changes
+The `LOCAL_MODE` flag in `extension/src/background/constants.js` is enabled by default:
 
 | Area | Behavior |
 |---|---|
-| Account / quota | Toolbar shows **Local**, **Unlimited Exports**, **Local Mode**; Export and Select Element always enabled |
-| Vendor network | `GET /api/exports/status`, `POST /api/auth/refresh`, `POST /api/exports/increment` gated off |
-| Beacons / polling | `chrome.runtime.setUninstallURL` cleared; anonymous-login and rerender polling gated off |
-| Auth bridge | `content_scripts` (transmitter.js) removed from the manifest |
-| Local data hygiene | Cached `e2f_*` auth keys, legacy `h2f_*` keys and `e2f_export_count` purged on install/startup/service-worker boot; preferences (`e2f_locale`, `e2f_hide_font_hint`) preserved |
-| UI | Paddle/Manage Account, Upgrade/Sign in, Help & support (FAQs/Privacy/Report bug), Rate Extension hidden |
-| Untouched | Capture pipeline, inspect overlay, eyedropper, Colors/Fonts/Images ZIP+ACO+PDF exports, design.md exports, viewport presets, i18n |
+| Account / quota | Shows **Local** / **Unlimited Exports**; Export and Select Element always enabled |
+| Vendor network | Status sync, token refresh, and export-increment calls gated off |
+| Beacons / polling | Uninstall beacon cleared; login and rerender polling gated off |
+| Auth bridge | `content_scripts` (auth transmitter) removed from the manifest |
+| Local data | Cached auth keys and export counters purged on install/startup/boot; preferences preserved |
+| UI | Billing, upgrade, support, and store links hidden |
+| Untouched | Capture pipeline, inspect overlays, eyedropper, ZIP/ACO/PDF exports, design docs, presets, i18n |
 
-The flag lives in `extension/src/background/constants.js` (`export const LOCAL_MODE = true;`).
+## Verification
+
+Last verified on Chrome 158 with an isolated profile:
+
+- **Static:** 8 ESM modules and 18 classic scripts parse; manifest valid; all referenced files present.
+- **Network audit:** all vendor/billing/auth matches classified as permitted; none flagged.
+- **Browser matrix:** 10/10 passed, including offline export, zero vendor requests, purge of stale auth data, and zero uninstall beacons.
+- **Still worth checking manually:** Figma paste, Mobile preset, save-file dialogs, eyedropper clipboard copy.
 
 ## Rollback
 
-- **Temporary** (restore vendor behavior): purge auth/quota keys in the Service Worker DevTools console, set `LOCAL_MODE = false`, restore the `content_scripts` block in `extension/manifest.json` (the original block is quoted in `docs/LOCAL_MODE_PLAN.md`), reload the extension. Full procedure with commands: `docs/LOCAL_MODE_PLAN.md` §7.
-- **Full**: restore the last committed state with `git checkout -- extension/` (or `git revert`).
+- **Disable local mode:** set `LOCAL_MODE = false`, restore the `content_scripts` block quoted in `docs/LOCAL_MODE_PLAN.md`, and reload the extension.
+- **Restore everything:** `git checkout -- extension/` (or `git revert`).
 
-## Verification summary
+## Branding
 
-Static + automated Chrome/CDP verification was completed on Chrome 158 with an isolated profile:
-
-- **Static checks:** PASS — 8 ESM modules and 18 classic scripts parse; `manifest.json` valid; 16/16 referenced files exist; 0 `content_scripts`.
-- **Static network audit:** 98/98 vendor/billing/auth/network matches classified into the plan's 5 permitted categories, 0 flagged.
-- **Automated browser matrix (10/10 PASS):** service-worker boot with 0 errors; dirty `e2f_*`/`h2f_*` storage purged on fresh boot with preferences preserved; toolbar and Settings show Local Mode UI with no vendor controls; **0 requests** to vendor, billing, and auth hosts across panels and export; tab-close lifecycle clean; offline export succeeds with no session/connection error UI; review nudge suppressed; the auth bridge is not injected on the vendor site; **0 uninstall-beacon requests** (stock control: 12).
-- **Extended:** Colors ZIP download contained `adobe-swatch.aco` + `palette.pdf`; `design-system.mdc`/`AGENTS.md` download bridge produced non-empty content; rollback smoke on a throwaway copy restored the stock sign-in gate and transmitter injection.
-- **Manual checks still recommended:** Figma paste yields editable layers; Mobile (375 px) viewport preset and the native save-file-picker `DESIGN.md`/`SKILL.md` downloads on a real desktop Chrome; eyedropper and clipboard hex copy.
-
-The automated harness and raw evidence logs were removed after sign-off; this summary and the project history are the record.
-
-## Branding (ToFig)
-
-The extension is renamed **ToFig** (`extName` + `actionTitle` in all 10 locales) and uses the new gradient-cursor icon (`icons/icon16/48/128.png`, `icon.png`). Brand palette sampled from the icon: pink `#F0127C`, purple `#9E31FC` (UI accent), blue `#2E7BFC`, cyan `#00BDF2`.
-
-- **UI**: purple accent (`THEME.accent` in `src/toolbar/context.js`), pink→purple→blue gradient Export button, brand-gradient progress fills, recolored inspect/picker outlines, spinner gradients, success-card glow, edge-glow waves, and settings orb.
-- **Animation**: `icons/anim/` (52 PNGs) regenerated from the new artwork with the original mechanics — busy = four color bars scrolling independently (equalizer), done = static icon with cursor fade-in.
-- **Logo**: `icons/e2f.svg` is the new icon + ToFig wordmark (embedded PNG + SVG text); the edge-glow logo CSS keeps brand colors (old white-silhouette filter removed).
-- Previous branded assets remain recoverable from git history.
+Palette sampled from the icon: pink `#F0127C`, purple `#9E31FC` (accent), blue `#2E7BFC`, cyan `#00BDF2`. Icons (`icons/icon*.png`), the 52 animation frames, and the `icons/e2f.svg` lockup are generated from the ToFig artwork; the toolbar uses the matching accent and gradient styling.
 
 ## Licensing
 
-The source headers mark this codebase proprietary and prohibit copying, modification, reverse-engineering, redistribution and republication. This workspace assumes authorized local-only testing and modification; do not redistribute or republish any modified version. See the caution block at the top of `docs/LOCAL_MODE_PLAN.md`.
+Source headers mark this codebase proprietary and prohibit copying, modification, reverse-engineering, redistribution, and republication. This repository assumes authorized local-only testing and modification — do not redistribute or republish any modified version. See the caution block in `docs/LOCAL_MODE_PLAN.md`.
