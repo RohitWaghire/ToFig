@@ -1,6 +1,6 @@
-# ToFig — Export to Figma Local-Mode Extension
+# ToFig — Local-Mode Figma Capture Extension
 
-Unpacked Chrome MV3 reconstruction of the "Export to Figma" extension v1.3.0, patched for fully local operation: no account, no export quota, no vendor network sync, no uninstall beacon, no vendor/Chrome Web Store links. No build step — the extension directory loads directly.
+ToFig is an unpacked Chrome MV3 extension that captures a rendered web page or element and copies it to the clipboard in Figma's clipboard format, patched for fully local operation: no account, no export quota, no vendor network sync, no uninstall beacon, no vendor/Chrome Web Store links. No build step — the extension directory loads directly.
 
 ## Workspace layout
 
@@ -48,7 +48,7 @@ Static + automated Chrome/CDP verification was completed on Chrome 158 with an i
 
 - **Static checks:** PASS — 8 ESM modules and 18 classic scripts parse; `manifest.json` valid; 16/16 referenced files exist; 0 `content_scripts`.
 - **Static network audit:** 98/98 vendor/billing/auth/network matches classified into the plan's 5 permitted categories, 0 flagged.
-- **Automated browser matrix (10/10 PASS):** service-worker boot with 0 errors; dirty `e2f_*`/`h2f_*` storage purged on fresh boot with preferences preserved; toolbar and Settings show Local Mode UI with no vendor controls; **0 requests** to `exporttofigma.com`/`paddle`/`supabase` across panels and export; tab-close lifecycle clean; offline export succeeds with no session/connection error UI; review nudge suppressed; `transmitter.js` not injected on `exporttofigma.com`; **0 uninstall-beacon requests** (stock control: 12).
+- **Automated browser matrix (10/10 PASS):** service-worker boot with 0 errors; dirty `e2f_*`/`h2f_*` storage purged on fresh boot with preferences preserved; toolbar and Settings show Local Mode UI with no vendor controls; **0 requests** to vendor, billing, and auth hosts across panels and export; tab-close lifecycle clean; offline export succeeds with no session/connection error UI; review nudge suppressed; the auth bridge is not injected on the vendor site; **0 uninstall-beacon requests** (stock control: 12).
 - **Extended:** Colors ZIP download contained `adobe-swatch.aco` + `palette.pdf`; `design-system.mdc`/`AGENTS.md` download bridge produced non-empty content; rollback smoke on a throwaway copy restored the stock sign-in gate and transmitter injection.
 - **Manual checks still recommended:** Figma paste yields editable layers; Mobile (375 px) viewport preset and the native save-file-picker `DESIGN.md`/`SKILL.md` downloads on a real desktop Chrome; eyedropper and clipboard hex copy.
 

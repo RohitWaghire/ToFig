@@ -429,7 +429,7 @@
   function buildColorReadme(host, colorCount, gradientCount) {
     const lines = [
       "# Color palette export", "",
-      `Captured from \`${host}\` via the Export to Figma\u200b extension.`, "",
+      `Captured from \`${host}\` via the ToFig\u200b extension.`, "",
       `- **${colorCount}** unique colors`,
       `- **${gradientCount}** unique gradients`, "",
       "## Files", "",
@@ -717,10 +717,9 @@
     const footerY = layout.padding + layout.headerH + layout.rows * layout.cellH + 26;
     if (logoDataUrl) {
       out.push(`<image href="${logoDataUrl}" x="${layout.padding}" y="${footerY - 14}" width="20" height="20"/>`);
-      out.push(`<text x="${layout.padding + 28}" y="${footerY}" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Export to Figma</text>`);
-      out.push(`<text x="${layout.width - layout.padding}" y="${footerY}" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#64748b">www.\u200bexporttofigma.com</text>`);
+      out.push(`<text x="${layout.padding + 28}" y="${footerY}" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">ToFig</text>`);
     } else {
-      out.push(`<text x="${layout.width / 2}" y="${footerY}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#64748b">Export to Figma\u200b · www.\u200bexporttofigma.com</text>`);
+      out.push(`<text x="${layout.width / 2}" y="${footerY}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#64748b">ToFig</text>`);
     }
     out.push("</svg>");
     return out.join("");
@@ -776,8 +775,7 @@
     });
 
     const footerY = layout.padding + layout.headerH + layout.rows * layout.cellH + 26;
-    cmds.push("0.06 0.09 0.16 rg", `BT /F1 11 Tf ${layout.padding} ${fy(footerY)} Td (${escPdf("Export to Figma")}) Tj ET`);
-    cmds.push("0.39 0.45 0.55 rg", `BT /F1 10 Tf ${width - layout.padding - 130} ${fy(footerY)} Td (${escPdf("www.exporttofigma.com")}) Tj ET`, "Q");
+    cmds.push("0.06 0.09 0.16 rg", `BT /F1 11 Tf ${layout.padding} ${fy(footerY)} Td (${escPdf("ToFig")}) Tj ET`, "Q");
 
     const encoder = new TextEncoder();
     const contentBytes = encoder.encode(cmds.join("\n") + "\n");

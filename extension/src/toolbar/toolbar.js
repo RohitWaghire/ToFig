@@ -654,7 +654,7 @@
           hideInspectPanel();
         }
       } catch (err) {
-        try { console.error("[Export to Figma] panel render failed", err); } catch (_) {}
+        try { console.error("[ToFig] panel render failed", err); } catch (_) {}
         window.__h2fInspectMode = null;
         try { highlightInspectMode(null); } catch (_) {}
         try { hideInspectPanel(); } catch (_) {}

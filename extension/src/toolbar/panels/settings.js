@@ -452,7 +452,7 @@
 
     function openDiagnosticsMail(subject) {
       const diag = [
-        `Export to Figma v${config.version || "?"}`,
+        `ToFig v${config.version || "?"}`,
         `Locale: ${(window.__E2F_I18N && window.__E2F_I18N.lang) || "?"} (setting: ${config.locale || "auto"})`,
         `Plan: ${config.plan || "unknown"} · Exports left: ${config.exportsLeft == null ? "unknown" : config.exportsLeft}`,
         `Viewport: ${window.innerWidth}×${window.innerHeight}`,
@@ -821,7 +821,7 @@
       scrollBody.appendChild(helpSection);
 
       const helpActions = [
-        { label: t("setReportBug", "Report bug"), act: () => openDiagnosticsMail("Export to Figma — bug report") },
+        { label: t("setReportBug", "Report bug"), act: () => openDiagnosticsMail("ToFig — bug report") },
         { label: t("setFaq", "FAQs"), act: () => window.open(FAQ_URL, "_blank") },
         { label: t("setPrivacy", "Privacy"), act: () => window.open(PRIVACY_URL, "_blank") },
       ];

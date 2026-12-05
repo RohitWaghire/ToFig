@@ -1,4 +1,4 @@
-# Local Mode Plan — Export to Figma (Reconstructed)
+# Local Mode Plan — ToFig
 
 > **Target:** [`extension/`](../extension) (unpacked Chrome MV3 reconstruction of the minified v1.3.0 extension, zero build step)
 > **Goal:** Run all capture, inspection, and export features without an account, export quota, background vendor HTTP requests, uninstall beacons, or vendor/Chrome Web Store UI links.
@@ -11,7 +11,7 @@
 
 ## 1. Problem Statement
 
-The reconstructed Export to Figma extension ([`extension/`](../extension)) performs DOM-to-Figma clipboard serialization, design-system doc generation, color/font/image inspection, and ZIP/ACO/PDF exports locally, but ties toolbar startup and export execution to vendor account and quota state (`exporttofigma.com`, Supabase authentication, and Paddle billing).
+The reconstructed ToFig extension ([`extension/`](../extension)) performs DOM-to-Figma clipboard serialization, design-system doc generation, color/font/image inspection, and ZIP/ACO/PDF exports locally, but ties toolbar startup and export execution to vendor account and quota state (`exporttofigma.com`, Supabase authentication, and Paddle billing).
 
 In stock operation, signed-out sessions enforce a sign-in gate, active free-tier sessions enforce a monthly export quota, and cached tokens trigger `GET /api/exports/status` — calling `refreshAuthToken()` on HTTP 401 and running `renderSessionExpiredUI()` on definitive refresh failure or a repeated 401 (replacing action buttons with `"Sign In to Export"` and setting the status row to `"Session expired"`). Seeding fake auth tokens in `chrome.storage.local` alone fails because the status sync transmits the token to the vendor server, receives HTTP 401, and locks the toolbar.
 

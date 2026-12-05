@@ -1,6 +1,6 @@
-# Reverse Engineering Report: Export to Figma (`cmcmimoddnfpdjnbcafnaknhionhknfa` v1.3.0)
+# Reverse Engineering Report: MV3 Capture Extension (`cmcmimoddnfpdjnbcafnaknhionhknfa` v1.3.0)
 
-> Analysis target: Export to Figma (`cmcmimoddnfpdjnbcafnaknhionhknfa`) v1.3.0, Chrome Web Store package
+> Analysis target: Chrome Web Store package (`cmcmimoddnfpdjnbcafnaknhionhknfa`) v1.3.0
 > Patched extension: [`extension/`](../extension)
 >
 > The intermediate `extracted/` and `decompiled/` working trees referenced in this report were removed after the LOCAL_MODE port; the patched, loadable extension lives in `extension/`.
@@ -55,7 +55,7 @@ The stock package's `_metadata/verified_contents.json` stores signed RS256 Chrom
 
 From the stock `manifest.json`:
 
-- **Product**: Export to Figma (`__MSG_extName__`), Version `1.3.0`, default locale `en`.
+- **Product**: MV3 capture extension (`__MSG_extName__` in the stock manifest), Version `1.3.0`, default locale `en`.
 - **Service Worker**: `background.js`.
 - **Permissions**: `activeTab`, `scripting`, `clipboardWrite`, `windows`, `storage`, `downloads`, `contextMenus`.
 - **Host Permissions**: `<all_urls>`.

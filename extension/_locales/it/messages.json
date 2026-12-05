@@ -253,7 +253,7 @@
   },
   "extName": {
     "message": "ToFig",
-    "description": "[internal] The extension's name in Chrome and the Web Store. A PRODUCT NAME — keep 'Export to Figma' verbatim in every locale; 'Figma' is a trademark and the brand must stay searchable. Chrome hard-caps this at 75 chars; the store truncates around 45 in search results. [max:0]"
+    "description": "[internal] The extension's name in Chrome and the Web Store. A PRODUCT NAME — keep 'ToFig' verbatim in every locale; 'Figma' is a trademark and the brand must stay searchable. Chrome hard-caps this at 75 chars; the store truncates around 45 in search results. [max:0]"
   },
   "eyedNeedsChrome": {
     "message": "Il contagocce richiede Chrome 95+",
