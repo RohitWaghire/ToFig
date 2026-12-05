@@ -52,7 +52,7 @@ Last verified on Chrome 158 with an isolated profile:
 
 ## Rollback
 
-- **Disable local mode:** set `LOCAL_MODE = false`, restore the original `content_scripts` block (`transmitter.js` injection, as in the upstream manifest) in `extension/manifest.json`, and reload the extension.
+- **Disable local mode:** set `LOCAL_MODE = false`, restore the original `content_scripts` block (`transmitter.js` injection) in `extension/manifest.json`, and reload the extension.
 - **Restore everything:** `git checkout -- extension/` (or `git revert`).
 
 ## Branding
@@ -61,6 +61,4 @@ Palette sampled from the icon: pink `#F0127C`, purple `#9E31FC` (accent), blue `
 
 ## License
 
-[MIT](LICENSE) © 2026 RohitWaghire — see [`LICENSE`](LICENSE).
-
-This repository is a local-only, rebranded reconstruction of a proprietary Chrome extension. The MIT license applies to this repository's own documentation, configuration, and local-mode changes. Third-party source headers retained inside `extension/` remain in force, so do not publish the extension code unless you have confirmed you hold the rights to do so.
+[MIT](LICENSE) © 2026 RohitWaghire.
