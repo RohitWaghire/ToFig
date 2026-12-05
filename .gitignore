@@ -1,0 +1,27 @@
+# OS / Explorer artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs & temp
+*.log
+*.tmp
+*.temp
+
+# Node (if tooling is ever added)
+node_modules/
+npm-debug.log*
+
+# Local provenance / rollback artifacts (kept on disk, not in git)
+packages/
+backup/
+
+# Local scratch files
+*.bak
+*.orig

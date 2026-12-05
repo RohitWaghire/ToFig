@@ -1,0 +1,305 @@
+import { MIME_TO_EXT } from "./constants.js";
+
+let crcTable = null;
+
+function crc32(bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let bit = 0; bit < 8; bit++) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      crcTable[i] = c;
+    }
+  }
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (0xffffffff ^ crc) >>> 0;
+}
+
+/**
+ * Build an uncompressed (STORE) PKZIP archive from `{ name, data: Uint8Array }` entries.
+ * @param {Array<{name: string, data: Uint8Array}>} entries
+ * @returns {Uint8Array}
+ */
+export function buildZipArchive(entries) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const centralDir = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = encoder.encode(entry.name);
+    const crc = crc32(entry.data);
+    const size = entry.data.length;
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const localView = new DataView(localHeader.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, size, true);
+    localView.setUint32(22, size, true);
+    localView.setUint16(26, nameBytes.length, true);
+    localHeader.set(nameBytes, 30);
+    chunks.push(localHeader, entry.data);
+
+    const cdRecord = new Uint8Array(46 + nameBytes.length);
+    const cdView = new DataView(cdRecord.buffer);
+    cdView.setUint32(0, 0x02014b50, true);
+    cdView.setUint16(4, 20, true);
+    cdView.setUint16(6, 20, true);
+    cdView.setUint32(16, crc, true);
+    cdView.setUint32(20, size, true);
+    cdView.setUint32(24, size, true);
+    cdView.setUint16(28, nameBytes.length, true);
+    cdView.setUint32(42, offset, true);
+    cdRecord.set(nameBytes, 46);
+    centralDir.push(cdRecord);
+
+    offset += localHeader.length + entry.data.length;
+  }
+
+  const cdStart = offset;
+  let cdSize = 0;
+  for (const record of centralDir) {
+    chunks.push(record);
+    cdSize += record.length;
+  }
+
+  const eocd = new Uint8Array(22);
+  const eocdView = new DataView(eocd.buffer);
+  eocdView.setUint32(0, 0x06054b50, true);
+  eocdView.setUint16(8, entries.length, true);
+  eocdView.setUint16(10, entries.length, true);
+  eocdView.setUint32(12, cdSize, true);
+  eocdView.setUint32(16, cdStart, true);
+  chunks.push(eocd);
+
+  let totalLen = 0;
+  for (const chunk of chunks) totalLen += chunk.length;
+  const output = new Uint8Array(totalLen);
+  let cursor = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, cursor);
+    cursor += chunk.length;
+  }
+  return output;
+}
+
+function uint8ToBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 32768) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  }
+  return btoa(binary);
+}
+
+function formatByteSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1048576) {
+    return `${(bytes / 1024).toFixed(1).replace(/\.0$/, "")} KB`;
+  }
+  return `${(bytes / 1048576).toFixed(1).replace(/\.0$/, "")} MB`;
+}
+
+function buildAssetsReadme(host, sourceUrl, files) {
+  const byExt = {};
+  let totalBytes = 0;
+
+  for (const file of files) {
+    totalBytes += file.data.length;
+    const match = /\.([a-z0-9]+)$/i.exec(file.name);
+    const ext = (match ? match[1] : "other").toUpperCase();
+    if (!byExt[ext]) byExt[ext] = { count: 0, bytes: 0 };
+    byExt[ext].count++;
+    byExt[ext].bytes += file.data.length;
+  }
+
+  let dateStr;
+  try {
+    dateStr = new Date().toLocaleString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    dateStr = new Date().toUTCString();
+  }
+
+  const pad = (label, width) =>
+    String(label) + " ".repeat(Math.max(1, width - String(label).length));
+
+  const lines = [
+    "Export to Figma — asset export",
+    "",
+    `${pad("Source", 11)}${sourceUrl}`,
+    `${pad("Domain", 11)}${host}`,
+    `${pad("Exported", 11)}${dateStr}`,
+    `${pad("Assets", 11)}${files.length} files · ${formatByteSize(totalBytes)}`,
+    "",
+    "Formats",
+  ];
+
+  Object.keys(byExt)
+    .sort((a, b) => byExt[b].bytes - byExt[a].bytes)
+    .forEach((ext) => {
+      lines.push(
+        `  ${pad(ext, 7)}${byExt[ext].count} files · ${formatByteSize(byExt[ext].bytes)}`
+      );
+    });
+
+  lines.push(
+    "",
+    "License & copyright",
+    "  All assets are the property of their respective copyright holders,",
+    "  extracted from the site above for reference and study only. Verify",
+    "  each asset's license before use; do not use commercially without",
+    "  permission. You are solely responsible for complying with copyright",
+    "  law and the source website's terms of service.",
+    "",
+    "Generated by Export to Figma · exporttofigma.com",
+    ""
+  );
+
+  return lines.join("\n");
+}
+
+/**
+ * Fetch remote/inline image & media items concurrently (6 workers), package them
+ * into a ZIP archive in the service worker, and stream progress/results back to the tab.
+ */
+export async function handleZipRequest(payload, tabId) {
+  const items = payload?.items || [];
+  const host = payload?.host || "page";
+  const total = items.length;
+  const results = new Array(total);
+  let failed = 0;
+  let completed = 0;
+  let nextIndex = 0;
+
+  const notifyTab = (msg) => {
+    try {
+      chrome.tabs.sendMessage(tabId, msg);
+    } catch {
+      // Tab may have navigated or closed.
+    }
+  };
+
+  function resolveFilename(basePath, inferredExt) {
+    const basename = basePath.split("/").pop() || "";
+    if (/\.[a-z0-9]{2,5}$/i.test(basename)) return basePath;
+    return inferredExt ? `${basePath}.${inferredExt}` : basePath;
+  }
+
+  async function fetchItem(item) {
+    if (item.markup != null) {
+      return {
+        data: new TextEncoder().encode(item.markup),
+        ext: null,
+      };
+    }
+    const response = await fetch(item.url);
+    if (!response.ok) throw new Error(`http ${response.status}`);
+    const buf = await response.arrayBuffer();
+    if (!buf || !buf.byteLength) throw new Error("empty");
+    const contentType = (response.headers.get("content-type") || "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    return {
+      data: new Uint8Array(buf),
+      ext: MIME_TO_EXT[contentType] || null,
+    };
+  }
+
+  async function worker() {
+    while (nextIndex < total) {
+      const idx = nextIndex++;
+      const item = items[idx];
+      try {
+        const fetched = await fetchItem(item);
+        results[idx] = {
+          name: resolveFilename(item.path, fetched.ext),
+          data: fetched.data,
+        };
+      } catch {
+        failed++;
+        results[idx] = null;
+      }
+      completed++;
+      if (completed % 3 === 0 || completed === total) {
+        notifyTab({ type: "h2f_zip_progress", done: completed, total });
+      }
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < Math.min(6, total); i++) {
+    workers.push(worker());
+  }
+  await Promise.all(workers);
+
+  const validFiles = results.filter(Boolean);
+  if (!validFiles.length) {
+    notifyTab({
+      type: "h2f_zip_error",
+      code: "noImages",
+      message: "Couldn't fetch any images.",
+    });
+    return;
+  }
+
+  const seenNames = Object.create(null);
+  for (const file of validFiles) {
+    const name = file.name;
+    if (name in seenNames) {
+      const dot = name.lastIndexOf(".");
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : "";
+      let counter = seenNames[name];
+      let candidate;
+      do {
+        counter++;
+        candidate = `${stem}-${counter}${ext}`;
+      } while (candidate in seenNames);
+      seenNames[name] = counter;
+      seenNames[candidate] = 0;
+      file.name = candidate;
+    } else {
+      seenNames[name] = 0;
+    }
+  }
+
+  const sourceUrl = payload?.sourceUrl || `https://${host}/`;
+  const readmeEntry = {
+    name: "README.txt",
+    data: new TextEncoder().encode(buildAssetsReadme(host, sourceUrl, validFiles)),
+  };
+
+  let zipBytes;
+  try {
+    zipBytes = buildZipArchive([readmeEntry, ...validFiles]);
+  } catch (err) {
+    notifyTab({
+      type: "h2f_zip_error",
+      message: `Zip failed: ${err?.message || err}`,
+    });
+    return;
+  }
+
+  notifyTab({
+    type: "h2f_zip_result",
+    b64: uint8ToBase64(zipBytes),
+    filename: `images-${host}.zip`,
+    count: validFiles.length,
+    failed,
+    bytes: zipBytes.length,
+  });
+}
